@@ -196,17 +196,16 @@ A static guard over these workflows runs in the test suite:
 bun run workflows:check
 ```
 
-## Publishing (npm)
+## Publishing the toolkit
 
-> **This package is prepared for npm but not yet published.** Publication requires explicit authentication.
+To see which version people will get when they install the toolkit, run:
 
-To publish:
+```sh
+# Show the version currently marked latest on npm.
+npm view @orgsdk/plugins version
+```
 
-1. **Set up npm auth:** Add an npm automation token as the `NPM_TOKEN` secret in the GitHub repository settings (Settings → Secrets and variables → Actions).
-2. **Create a release environment:** Create a `release` environment in GitHub (Settings → Environments) and add required reviewers if desired.
-3. **Tag a release:** `git tag v0.2.2 && git push origin v0.2.2` — the `release.yml` workflow runs typecheck, lint, tests, verifies `NPM_TOKEN`, then publishes with provenance.
-
-The release workflow **never publishes on ordinary pushes** — only on manual dispatch. It fails clearly if `NPM_TOKEN` is absent.
+For maintainers preparing an approved release, update the package version and its exported `VERSION` first. In this repository’s **Actions** tab, open **Release**, choose **Run workflow**, and select the reviewed release ref. The workflow checks the code and tests, then publishes with the configured `NPM_TOKEN` in the `release` environment. Run the command above after the workflow finishes to confirm the published version. [Release workflow](https://github.com/OrgSDK/plugins/blob/main/.github/workflows/release.yml)
 
 ## Repository
 
