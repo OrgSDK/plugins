@@ -16,16 +16,20 @@
  * @example
  * ```ts
  * import type { PluginFactory, SafeFunction } from "@orgsdk/plugins";
- * import { z } from "zod";
  *
- * const search: SafeFunction = {
- *   name: "search",
- *   handler: async (apiKey: string, query: string) => { … },
- *   requiredCredentials: ["myprovider"],
+ * // An action can call this function to greet someone by name.
+ * const greet: SafeFunction = {
+ *   name: "greet",
+ *   description: "Return a greeting for one person.",
+ *   parameters: [{ name: "name", type: "string" }],
+ *   returnType: "string",
+ *   handler: ({ name }: { name: string }) => "Hello, " + name + "!",
  * };
  *
- * const create: PluginFactory = (ctx) => ({ safeFunctions: [search] });
- * export default create;
+ * // Make the greeting available when OrgSDK loads this plugin.
+ * const createPlugin: PluginFactory = () => ({ safeFunctions: [greet] });
+ *
+ * export default createPlugin;
  * ```
  */
 

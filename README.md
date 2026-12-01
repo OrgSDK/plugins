@@ -18,8 +18,14 @@ This package is the single canonical contract between plugin authors and the Org
 ## Installation
 
 ```sh
+# For projects that use Bun, install the toolkit as a development dependency.
 bun add -d @orgsdk/plugins
-# or
+```
+
+For an npm project, use this command instead.
+
+```sh
+# Install the toolkit as a development dependency with npm.
 npm install --save-dev @orgsdk/plugins
 ```
 
@@ -35,34 +41,18 @@ npm install --save-dev @orgsdk/plugins
 
 ```ts
 import type { PluginFactory, SafeFunction } from "@orgsdk/plugins";
-import { z } from "zod";
 
-const search: SafeFunction = {
-  name: "search",
-  handler: async (apiKey: string, query: string) => {
-    const res = await fetch("https://api.example.com/search", {
-      headers: { "X-API-Key": apiKey },
-      body: JSON.stringify({ query }),
-    });
-    return res.json();
-  },
-  description: "Search the web",
-  requiredCredentials: ["myprovider"],
-  returnType: "Promise<SearchResult>",
+// An action can call this function to greet someone by name.
+const greet: SafeFunction = {
+  name: "greet",
+  description: "Return a greeting for one person.",
+  parameters: [{ name: "name", type: "string" }],
+  returnType: "string",
+  handler: ({ name }: { name: string }) => "Hello, " + name + "!",
 };
 
-const createPlugin: PluginFactory = (ctx) => {
-  return {
-    safeFunctions: [search],
-    config: {
-      title: "My Plugin",
-      description: "Web search for agents.",
-      schema: z.object({
-        maxResults: z.number().int().min(1).max(100).optional(),
-      }),
-    },
-  };
-};
+// Make the greeting available when OrgSDK loads this plugin.
+const createPlugin: PluginFactory = () => ({ safeFunctions: [greet] });
 
 export default createPlugin;
 ```
@@ -135,7 +125,9 @@ Every manifest begins with the canonical `$schema` for editor completion:
 ```ts
 import { safeParsePluginManifest } from "@orgsdk/plugins";
 
-const result = safeParsePluginManifest(parsedJson);
+// Check a sample manifest and show which field needs fixing.
+const result = safeParsePluginManifest({ name: "my-plugin" });
+
 if (!result.success) {
   console.error(result.error); // multi-line, field-path errors
 }
@@ -146,7 +138,8 @@ if (!result.success) {
 The committed Draft 2020-12 schema lives at `schemas/plugin-manifest.v1.json` and ships in the npm package. It is importable as a subpath export:
 
 ```js
-import schema from "@orgsdk/plugins/schema/plugin-manifest.v1.json";
+// Load the manifest schema into your development tooling.
+import schema from "@orgsdk/plugins/schema/plugin-manifest.v1.json" with { type: "json" };
 ```
 
 Authors put the **branded URL** (not the package path) in every manifest's `$schema`:
@@ -158,6 +151,7 @@ Authors put the **branded URL** (not the package path) in every manifest's `$sch
 A drift guard (`bun run schema:check`) fails if the committed file diverges from the Zod source. Regenerate after editing `src/manifest.ts`:
 
 ```sh
+# Refresh the schema after changing the manifest fields.
 bun run generate-schema
 ```
 
@@ -198,6 +192,7 @@ caller workflow and exact template/Serper examples.
 A static guard over these workflows runs in the test suite:
 
 ```sh
+# Check the shared workflow definitions.
 bun run workflows:check
 ```
 
