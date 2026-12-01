@@ -42,6 +42,7 @@ In the **caller** (plugin) repository:
 Pin the call to an **immutable ref**. A commit SHA is the strongest guarantee:
 
 ```yaml
+# Replace the placeholder with the full commit ID of the reviewed workflow.
 uses: OrgSDK/plugins/.github/workflows/plugin-ci.yml@<full-40-char-sha>
 ```
 
@@ -53,6 +54,7 @@ repo admins; prefer a SHA for supply-chain safety.
 `.github/workflows/ci.yml` in the plugin repo:
 
 ```yaml
+# Check plugin changes on GitHub.
 name: CI
 
 on:
@@ -176,6 +178,7 @@ Serper sets `ORGSDK_ENABLE_CATALOG_PUBLISH=true`, `ORGSDK_CATALOG_URL`, and the
 The static guard over these workflows runs in the test suite:
 
 ```sh
+# Run the tests for the shared workflows.
 bun test tests/workflows.test.ts
 ```
 
